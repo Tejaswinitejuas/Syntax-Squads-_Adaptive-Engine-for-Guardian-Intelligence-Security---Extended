@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AEGIS — Adaptive Engine for Guardian Intelligence Security</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<div class="app-grid">
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo-wrap">
+      <div class="logo-hex">
+        <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="20,2 36,11 36,29 20,38 4,29 4,11" fill="rgba(0,229,255,0.06)" stroke="#00e5ff" stroke-width="1.5"/>
+          <polygon points="20,8 30,14 30,26 20,32 10,26 10,14" fill="rgba(0,229,255,0.1)" stroke="rgba(0,229,255,0.4)" stroke-width="1"/>
+          <text x="20" y="24" text-anchor="middle" font-family="Rajdhani" font-size="11" font-weight="700" fill="#00e5ff">AI</text>
+        </svg>
+      </div>
+      <div>
+        <div class="logo-text">AEGIS</div>
+        <div class="logo-sub">ADAPTIVE GUARDIAN INTELLIGENCE SECURITY</div>
+      </div>
+    </div>
+
+    <nav class="header-nav">
+      <button class="nav-btn active" onclick="switchView('dashboard')">DASHBOARD</button>
+      <button class="nav-btn" onclick="switchView('threats')">THREATS</button>
+      <button class="nav-btn" onclick="switchView('network')">NETWORK</button>
+      <button class="nav-btn" onclick="switchView('response')">RESPONSE</button>
+      <button class="nav-btn" onclick="switchView('intel')">INTEL</button>
+    </nav>
+
+    <div class="header-right">
+      <div class="threat-level-badge tl-elevated" id="threat-level-badge">THREAT LEVEL: ELEVATED</div>
+      <div class="datetime" id="datetime-display">
+        <div id="date-line">—</div>
+        <div id="time-line">—</div>
+      </div>
+      <div class="status-dot"></div>
+    </div>
+  </header>
+
+  <!-- TICKER BAR -->
+  <div style="grid-column:1/-1;background:var(--bg-panel);border-bottom:1px solid var(--border);overflow:hidden;height:28px;display:flex;align-items:center;">
+    <div class="ticker-inner" id="ticker"></div>
+  </div>
+
+  <!-- LEFT SIDEBAR -->
+  <aside class="sidebar">
+    <div>
+      <div class="sidebar-section-title">MODULES</div>
+      <div style="display:flex;flex-direction:column;gap:2px;margin-top:8px;">
+        <div class="sidebar-item active" onclick="switchView('dashboard');highlightNav(this)">
+          <div class="sidebar-icon">🛡</div>
+          <span class="sidebar-label">Overview</span>
+        </div>
+        <div class="sidebar-item" onclick="switchView('threats');highlightNav(this)">
+          <div class="sidebar-icon">⚠</div>
+          <span class="sidebar-label">Threats</span>
+          <span class="sidebar-badge" id="threat-count-badge">7</span>
+        </div>
+        <div class="sidebar-item" onclick="switchView('network');highlightNav(this)">
+          <div class="sidebar-icon">🔗</div>
+          <span class="sidebar-label">Network</span>
+        </div>
+        <div class="sidebar-item" onclick="switchView('response');highlightNav(this)">
+          <div class="sidebar-icon">⚡</div>
+          <span class="sidebar-label">Response</span>
+        </div>
+        <div class="sidebar-item" onclick="switchView('intel');highlightNav(this)">
+          <div class="sidebar-icon">🔍</div>
+          <span class="sidebar-label">Intel Feed</span>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="sidebar-section-title">LIVE STATS</div>
+      <div class="stat-grid" style="margin-top:10px;">
+        <div class="stat-mini">
+          <div class="stat-mini-label">EVENTS/SEC</div>
+          <div class="stat-mini-value highlight-cyan" id="stat-eps">2,847</div>
+          <div class="stat-mini-delta delta-up">+12%</div>
+        </div>
+        <div class="stat-mini">
+          <div class="stat-mini-label">BLOCKED</div>
+          <div class="stat-mini-value highlight-green">1,204</div>
+          <div class="stat-mini-delta delta-down">today</div>
+        </div>
+        <div class="stat-mini">
+          <div class="stat-mini-label">ALERTS</div>
+          <div class="stat-mini-value highlight-red" id="stat-alerts">37</div>
+          <div class="stat-mini-delta delta-up">+3 new</div>
+        </div>
+        <div class="stat-mini">
+          <div class="stat-mini-label">AI SCORE</div>
+          <div class="stat-mini-value highlight-purple">94.2</div>
+          <div class="stat-mini-delta delta-down">accuracy</div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="sidebar-section-title">SYSTEM HEALTH</div>
+      <div style="margin-top:10px;display:flex;flex-direction:column;gap:6px;">
+        <div>
+          <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:10px;color:var(--text-muted);margin-bottom:3px;">
+            <span>IDS ENGINE</span><span class="highlight-green">ONLINE</span>
+          </div>
+          <div style="background:var(--bg-panel);height:3px;border-radius:2px;"><div style="width:98%;height:100%;background:var(--accent-green);border-radius:2px;"></div></div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:10px;color:var(--text-muted);margin-bottom:3px;">
+            <span>ML MODELS</span><span class="highlight-cyan">ACTIVE</span>
+          </div>
+          <div style="background:var(--bg-panel);height:3px;border-radius:2px;"><div style="width:92%;height:100%;background:var(--accent-cyan);border-radius:2px;"></div></div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:10px;color:var(--text-muted);margin-bottom:3px;">
+            <span>FIREWALL</span><span class="highlight-green">ACTIVE</span>
+          </div>
+          <div style="background:var(--bg-panel);height:3px;border-radius:2px;"><div style="width:100%;height:100%;background:var(--accent-green);border-radius:2px;"></div></div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:10px;color:var(--text-muted);margin-bottom:3px;">
+            <span>THREAT DB</span><span class="highlight-amber">SYNCING</span>
+          </div>
+          <div style="background:var(--bg-panel);height:3px;border-radius:2px;overflow:hidden;">
+            <div style="width:67%;height:100%;background:var(--accent-amber);border-radius:2px;animation:syncPulse 2s ease-in-out infinite;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content" id="main-content">
+
+    <!-- DASHBOARD VIEW -->
+    <div id="view-dashboard" class="view active">
+      <div class="three-col">
+        <div class="kpi-card">
+          <div class="kpi-label">THREATS DETECTED (24H)</div>
+          <div class="kpi-value highlight-red">142</div>
+          <div class="kpi-sub">+18 vs yesterday</div>
+          <div class="kpi-bar" style="width:78%;background:linear-gradient(90deg,#ff3b3b,#ff7700);"></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">AUTO-BLOCKED</div>
+          <div class="kpi-value highlight-green">1,204</div>
+          <div class="kpi-sub">97.8% block rate</div>
+          <div class="kpi-bar" style="width:97%;background:linear-gradient(90deg,#00e676,#1a7fc4);"></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">MEAN TIME TO DETECT</div>
+          <div class="kpi-value highlight-cyan">0.8s</div>
+          <div class="kpi-sub">-40% vs baseline</div>
+          <div class="kpi-bar" style="width:90%;background:linear-gradient(90deg,#00e5ff,#9c6bff);"></div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <svg class="card-title-icon" width="18" height="18" viewBox="0 0 18 18" fill="none">
+                <circle cx="9" cy="9" r="7" stroke="currentColor" stroke-width="1.5"/>
+                <circle cx="9" cy="9" r="3" stroke="currentColor" stroke-width="1.5"/>
+                <line x1="9" y1="2" x2="9" y2="5" stroke="currentColor" stroke-width="1.5"/>
+                <line x1="9" y1="13" x2="9" y2="16" stroke="currentColor" stroke-width="1.5"/>
+                <line x1="2" y1="9" x2="5" y2="9" stroke="currentColor" stroke-width="1.5"/>
+                <line x1="13" y1="9" x2="16" y2="9" stroke="currentColor" stroke-width="1.5"/>
+              </svg>
+              GLOBAL THREAT MAP
+            </div>
+            <span class="model-badge">LIVE</span>
+          </div>
+          <div class="threat-map-container">
+            <canvas id="threat-map-canvas"></canvas>
+            <div class="scanner-line"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">LIVE THREAT FEED</div>
+            <span class="tag tag-active">● LIVE</span>
+          </div>
+          <div class="threat-feed" id="threat-feed"></div>
+        </div>
+      </div>
+
+      <div class="chart-row">
+        <div class="card">
+          <div class="card-header"><div class="card-title">ATTACK VECTORS (24H)</div></div>
+          <div style="position:relative;height:180px;">
+            <canvas id="attack-vector-chart" role="img" aria-label="Bar chart of attack vectors in the past 24 hours"></canvas>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">THREAT SEVERITY TREND</div></div>
+          <div style="position:relative;height:180px;">
+            <canvas id="severity-trend-chart" role="img" aria-label="Line chart of threat severity over time"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">SYSTEM LOG</div>
+          <span style="font-family:var(--font-mono);font-size:10px;color:var(--text-muted);">REAL-TIME STREAM</span>
+        </div>
+        <div class="log-terminal" id="log-terminal"></div>
+      </div>
+    </div>
+
+    <!-- THREATS VIEW -->
+    <div id="view-threats" class="view">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">ACTIVE THREAT INTELLIGENCE</div>
+          <select style="background:var(--bg-panel);border:1px solid var(--border);color:var(--text-secondary);font-family:var(--font-mono);font-size:11px;padding:4px 8px;border-radius:4px;" onchange="renderThreatsTable()">
+            <option value="all">ALL SEVERITY</option>
+            <option value="critical">CRITICAL</option>
+            <option value="high">HIGH</option>
+            <option value="medium">MEDIUM</option>
+            <option value="low">LOW</option>
+          </select>
+        </div>
+        <table class="vuln-table" id="threats-table">
+          <thead>
+            <tr>
+              <th>SEVERITY</th><th>THREAT TYPE</th><th>SOURCE IP</th>
+              <th>TARGET</th><th>AI CONFIDENCE</th><th>STATUS</th><th>ACTION</th>
+            </tr>
+          </thead>
+          <tbody id="threats-tbody"></tbody>
+        </table>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header"><div class="card-title">ATTACK CATEGORIES</div></div>
+          <div style="position:relative;height:220px;">
+            <canvas id="threat-category-chart" role="img" aria-label="Doughnut chart showing threat categories"></canvas>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">TOP ATTACKER GEOS</div></div>
+          <div id="geo-list" style="display:flex;flex-direction:column;gap:6px;margin-top:4px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NETWORK VIEW -->
+    <div id="view-network" class="view">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">NETWORK TOPOLOGY &amp; ANOMALY MAP</div>
+          <span class="model-badge">AI-MONITORED</span>
+        </div>
+        <canvas id="network-canvas"></canvas>
+      </div>
+      <div class="three-col">
+        <div class="kpi-card">
+          <div class="kpi-label">ACTIVE NODES</div>
+          <div class="kpi-value highlight-cyan">247</div>
+          <div class="kpi-sub">12 flagged</div>
+          <div class="kpi-bar" style="width:85%;background:var(--accent-cyan);"></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">BANDWIDTH ANOMALIES</div>
+          <div class="kpi-value highlight-amber">5</div>
+          <div class="kpi-sub">Investigating</div>
+          <div class="kpi-bar" style="width:40%;background:var(--accent-amber);"></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">LATERAL MOVEMENT</div>
+          <div class="kpi-value highlight-red">2</div>
+          <div class="kpi-sub">Active alerts</div>
+          <div class="kpi-bar" style="width:20%;background:var(--threat-crit);"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESPONSE VIEW -->
+    <div id="view-response" class="view">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">AUTOMATED RESPONSE PLAYBOOKS</div>
+          <span class="model-badge">AI-POWERED</span>
+        </div>
+        <div class="playbook-list" id="playbook-list"></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">ACTIVE RESPONSE OPERATIONS</div></div>
+        <div id="active-ops"></div>
+      </div>
+    </div>
+
+    <!-- INTEL VIEW -->
+    <div id="view-intel" class="view">
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header"><div class="card-title">CVE VULNERABILITY TRACKER</div></div>
+          <table class="vuln-table">
+            <thead>
+              <tr><th>CVE ID</th><th>DESCRIPTION</th><th>CVSS</th><th>STATUS</th></tr>
+            </thead>
+            <tbody id="cve-tbody"></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">THREAT ACTOR PROFILES</div></div>
+          <div id="actor-profiles" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">PREDICTIVE THREAT MODEL</div>
+          <span class="model-badge">ML FORECAST</span>
+        </div>
+        <div style="position:relative;height:200px;">
+          <canvas id="predictive-chart" role="img" aria-label="Predictive threat forecast chart"></canvas>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- AI ASSISTANT PANEL -->
+  <aside class="ai-panel">
+    <div class="ai-panel-header">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+        <circle cx="9" cy="9" r="8" stroke="#00e5ff" stroke-width="1.2"/>
+        <path d="M5 9C5 9 6.5 6 9 6C11.5 6 13 9 13 9C13 9 11.5 12 9 12C6.5 12 5 9 5 9Z" stroke="#00e5ff" stroke-width="1.2"/>
+        <circle cx="9" cy="9" r="2" fill="#00e5ff" opacity="0.6"/>
+      </svg>
+      <div class="ai-header-title">AEGIS AI</div>
+      <div class="ai-status">
+        <div class="status-dot" style="width:6px;height:6px;"></div>
+        ONLINE
+      </div>
+    </div>
+
+    <div class="ai-messages" id="ai-messages">
+      <div class="msg ai">
+        <div class="msg-role">AEGIS AI · CLAUDE</div>
+        <div class="msg-bubble">
+          System initialized. I'm analyzing your network in real-time using ML-based anomaly detection.
+          <br><br>
+          <span class="highlight-red">⚠ 7 active threats</span> require attention. I've auto-blocked 1,204 malicious connections today with <span class="highlight-green">97.8% accuracy</span>.
+          <br><br>
+          Ask me to analyze a threat, explain an attack pattern, or run a response playbook.
+        </div>
+      </div>
+    </div>
+
+    <div class="ai-input-area">
+      <div class="ai-quick-btns">
+        <button class="quick-btn" onclick="sendQuick('Analyze the top critical threat')">Analyze top threat</button>
+        <button class="quick-btn" onclick="sendQuick('What attack patterns are emerging?')">Attack patterns</button>
+        <button class="quick-btn" onclick="sendQuick('Run DDoS mitigation playbook')">DDoS playbook</button>
+        <button class="quick-btn" onclick="sendQuick('Predict next 24h threat landscape')">Forecast threats</button>
+        <button class="quick-btn" onclick="sendQuick('Explain the lateral movement alerts on the network')">Lateral movement</button>
+        <button class="quick-btn" onclick="sendQuick('What are the top vulnerabilities to patch urgently?')">Patch priority</button>
+      </div>
+      <div class="ai-input-row">
+        <input class="ai-input" id="ai-input" placeholder="Query AEGIS AI..." onkeypress="if(event.key==='Enter')sendMessage()">
+        <button class="ai-send-btn" id="ai-send-btn" onclick="sendMessage()">SEND</button>
+      </div>
+    </div>
+  </aside>
+
+</div>
+
+<!-- THREAT DETAIL OVERLAY -->
+<div class="detail-overlay" id="detail-overlay" onclick="closeDetail(event)">
+  <div class="detail-panel" id="detail-panel">
+    <button class="detail-close" onclick="closeDetailPanel()">✕ CLOSE</button>
+    <div id="detail-content"></div>
+  </div>
+</div>
+
+<!-- JS modules loaded in dependency order -->
+<script src="js/data.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/threatmap.js"></script>
+<script src="js/network.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+
+</body>
+</html>
